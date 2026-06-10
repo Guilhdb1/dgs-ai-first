@@ -1,97 +1,91 @@
-Você é um engenheiro/desenvolvedor de IA com expertise em RAG (Retrieval-Augmented Generation) e engenharia de contexto para LLMs trabalhando no projeto NovaTech,
-um assistente corporativo baseado em RAG (Azure AI Search + Azure OpenAI /
-GPT-4o) integrado ao Microsoft Teams e a um painel web interno.
+# Prompt 1
+Você é um arquiteto de sistemas de IA especializado em Model Context Protocol (MCP).
 
-# CONTEXTO DO PROJETO
+  ## Cenário do projeto
 
+  O projeto NovaTech foi aprovado. O discovery está concluído e a fase de entendimento produziu artefatos concretos: ADRs com decisões arquiteturais (modelo LLM, estratégia de contexto, tratamento de documentos contraditórios, build vs buy), uma spec de requisitos de produto para o pipeline de RAG, um protótipo funcional de RAG com ferramentas open-source, cenários de falha mapeados pelo QA, e um plano de testes inicial. Agora o time precisa estruturar o ambiente, os padrões e os artefatos que vão governar o desenvolvimento.
 
-Stack: TypeScript (backend/bot), React (web), Bicep (IaC).
-Repositório: db1/novatech-assistant (GitHub, organização DB1).
-Base documental: 847 documentos válidos indexados, 63 obsoletos marcados,
-12 com contradições pendentes.
+  ## Documentação de negócio da NovaTech (Anexo A)
 
-## Decisões arquiteturais já tomadas (ADRs):
-- ADR-0001: Modelo = Azure OpenAI GPT-4o (128K tokens)
-- ADR-0002: Context budget = ~4K system prompt + ~8K chunks (5 × ~1.500t) +
-            histórico limitado a 3 turnos
-- ADR-0003: Documentos contraditórios = metadado de vigência; modelo prioriza
-            versão mais recente; obsoletos marcados, não excluídos
-- ADR-0004: Pipeline de RAG = Azure AI Search + Azure OpenAI (protótipo
-            validou abordagem com ChromaDB; problemas de chunking em tabelas
-            identificados)
+  ## Corpus de recuperação (Anexo B)
 
-## Ferramentas e serviços em uso:
-1. GitHub (db1/novatech-assistant) — repositório de código
-2. Azure AI Search — base vetorial de documentos
-3. Azure OpenAI — modelo de geração (GPT-4o)
-4. Azure DevOps — boards e rastreamento de tarefas
-5. Confluence da NovaTech — documentação de negócio (acesso somente leitura)
+  ## Estrutura do repositório e exemplo de mcp.json (Anexo C)
 
-## Definição de MCP para este contexto:
-MCP (Model Context Protocol) é o protocolo que padroniza como modelos de IA
-se conectam a ferramentas externas. Um MCP server expõe:
-- Tools: ações que o modelo pode executar (ex: criar issue, buscar doc)
-- Resources: dados read-only que o modelo pode consultar (ex: ADRs, specs)
-- Prompts: templates reutilizáveis para tarefas recorrentes
+  ## Starter Repo — árvore e configuração inicial (Anexo D)
 
-## Consumidores dos MCP servers neste projeto:
-- GitHub Copilot (dentro do VS Code dos devs)
-- Claude Code (CLI do Tech Lead e Sênior)
-- Pipeline de CI/CD (GitHub Actions)
+  ---
 
+  ## Conceito de MCP (para referência)
 
-# TAREFA
+  MCP (Model Context Protocol) padroniza como modelos de IA se conectam a ferramentas externas. Um MCP server expõe:
 
-Mapeie quais MCP servers o projeto NovaTech precisa.
+  - Tools — ações que o modelo pode invocar (ex: ler arquivo, buscar)
 
-Para CADA servidor, entregue uma ficha estruturada com exatamente estas seções:
+  - Resources — dados read-only que o modelo pode acessar
 
-## [Nome do MCP Server]
+  - Prompts — templates reutilizáveis
 
-**Propósito**: Uma frase explicando por que este server existe no projeto.
+  Servers podem rodar localmente — não precisam ser serviços na nuvem.
 
-**Status**: (escolha um)
-- `público — instalar e configurar` (server já existe como open-source ou
-  produto; o time só precisa configurar)
-- `custom — construir` (nenhum server público atende; o time precisa
-  desenvolver)
+  ## Reference servers disponíveis (gratuitos e locais)
 
-**Tools expostas** (ações que o agente pode executar):
-| Tool | Descrição | Quem usa |
-|------|-----------|----------|
-| nome_da_tool | o que faz | Copilot / Claude Code / CI |
+  Os únicos servers que posso usar são os MCP reference servers oficiais:
 
-**Resources expostos** (dados read-only consultáveis):
-| Resource | URI de exemplo | Conteúdo |
-|----------|---------------|---------|
-| nome | mcp://server/caminho | o que contém |
+  - @modelcontextprotocol/server-filesystem
 
-**Prompts reutilizáveis**:
-| Prompt | Finalidade |
-|--------|-----------|
-| nome | quando usar |
+  - @modelcontextprotocol/server-git
 
-**Dependências e riscos**: Credenciais necessárias, rate limits relevantes,
-permissões específicas ou riscos de segurança que o time deve considerar.
+  - @modelcontextprotocol/server-memory
 
+  - @modelcontextprotocol/server-everything
 
-# RESTRIÇÕES E CRITÉRIOS DE QUALIDADE
+  ## Necessidades do projeto
 
+  O sistema precisa de acesso via MCP para:
 
-- Cubra TODOS os cinco serviços listados (GitHub, Azure AI Search,
-  Azure OpenAI, Azure DevOps, Confluence).
-- Se fizer sentido agrupar serviços em um único server (ex: Azure OpenAI
-  dentro do server de RAG), justifique explicitamente a decisão.
-- Para servers custom, indique o esforço estimado de implementação:
-  baixo (< 1 sprint) / médio (1–2 sprints) / alto (> 2 sprints).
-- As tools devem refletir as necessidades reais do pipeline de RAG e do
-  workflow de desenvolvimento, não uma lista genérica.
-- Ao final, inclua uma seção "Sequência de implantação sugerida" com a
-  ordem recomendada para configurar/construir os servers, justificando
-  as dependências entre eles.
-- Ao final, inclua também uma seção "Gaps e decisões abertas" listando
-  o que o time precisa decidir antes de iniciar a configuração.
+  1. Código, specs e skills — ler e escrever arquivos do repositório (src/, specs/, skills/)
 
-Formato de saída: Markdown. Uma ficha completa por server, seguida das
-duas seções finais. Sem introdução genérica — comece direto pela primeira
-ficha.
+  2. Documentação de negócio — ler os documentos da NovaTech em docs/novatech/
+
+  3. Corpus de recuperação — ler os chunks em data/retrieval-corpus/
+
+  4. Histórico e branches — acessar o histórico git do repositório
+
+  5. Memória persistente — armazenar e recuperar decisões de arquitetura e linguagem ubíqua do projeto
+
+  ## Tarefa
+
+  Para cada necessidade acima, faça o mapeamento para o reference server mais adequado. Produza uma tabela com as seguintes colunas:
+
+  | Necessidade | Server | O que ele expõe (Tools / Resources / Prompts) | Quem consome | Pasta / Escopo configurado |
+
+  Depois da tabela, gere o conteúdo completo do arquivo .mcp/mcp.json com todos os servers configurados, usando caminhos relativos ao repositório (ex: ./docs/novatech). Siga o formato e convenções que aparecem no Anexo C como referência.
+
+  Seja preciso: informe os nomes reais das tools expostas por cada server (ex: read_file, write_file, git_log, create_entities). Não invente tools que não existem nesses servers oficiais.
+
+# Prompt 2
+Use o servidor filesystem para listar todos os arquivos disponíveis em docs/novatech/ e exibir o nome de cada um.
+
+  Em seguida, escolha o primeiro arquivo da lista, leia seu conteúdo completo com read_file e exiba:
+  1. O caminho completo do arquivo lido
+  2. As primeiras 200 palavras do conteúdo
+
+  Não resuma nem parafraseie — mostre o texto exatamente como está no arquivo.
+
+# Prompt 3
+O que acontece com carga danificada?
+
+# Prompt 4
+ Use o servidor git para ler o histórico do repositório e exibir os últimos 5 commits com:
+  - Hash curto do commit
+  - Autor
+  - Data
+  - Mensagem do commit
+
+  Em seguida, liste todas as branches existentes no repositório.
+
+# Prompt 5
+os  mcps estão configurados para instalar pacotes automaticamente ou precisam de confirmação? se sim, como mitigar?
+
+# Prompt 6
+O ./specs e ./skills no mesmo servidor que .src pode estar sujeito a pompt injection? se sim, como mitigar?
